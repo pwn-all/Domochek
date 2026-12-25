@@ -1,0 +1,103 @@
+/* First-run setup and sign-in. Each step has its own colour; the 3D house stands in it. */
+.gate {
+  --tone: #ddd6d0; --tone-2: #cbc1b9; --on-tone: #2a2522;
+  --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  height: 100dvh; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.15fr) minmax(400px, 1fr); background: var(--ground);
+}
+.gate[data-step='owner'] { --tone: #f3b594; --tone-2: #ee9b70; --on-tone: #3a1606; }
+.gate[data-step='shape'] { --tone: #d5d2c2; --tone-2: #c0bca6; }
+.gate[data-step='money'] { --tone: #ecd0b4; --tone-2: #e0b88f; }
+:root[data-theme='dark'] .gate { --tone: #4a423d; --tone-2: #655a53; --on-tone: #f7f3f0; }
+:root[data-theme='dark'] .gate[data-step='owner'] { --tone: #8a4425; --tone-2: #a95a35; }
+:root[data-theme='dark'] .gate[data-step='shape'] { --tone: #4b493d; --tone-2: #656250; }
+:root[data-theme='dark'] .gate[data-step='money'] { --tone: #5f4933; --tone-2: #7d6144; }
+
+.gate-stage { position: relative; margin: 16px 0 16px 16px; border-radius: 44px; overflow: hidden; background: var(--tone); --ground: var(--tone); transition: background 0.8s ease; display: grid; place-items: center; }
+.gate-stage > .mh-scene { place-self: stretch; }
+.gate-stage > .shape { width: min(46%, 300px); color: var(--on-tone); --shape: var(--tone-2); }
+.gate-stage > .shape > svg:first-child { animation: turn 48s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+
+.gate-sheet { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
+.gate-sheet > * { padding-inline: clamp(20px, 4.4vw, 64px); }
+.gate-sheet > header { display: flex; align-items: center; gap: 20px; padding-block: calc(20px + var(--safe-t)) 8px; min-height: 76px; }
+.gate-sheet > header .segmented { margin-left: auto; flex: none; }
+.gate-sheet > footer { display: flex; gap: 12px; padding-block: 16px calc(24px + var(--safe-b)); }
+.gate-body { overflow-y: auto; display: grid; align-content: safe center; padding-block: 12px; scrollbar-width: thin; }
+.gate-step { display: grid; gap: 20px; }
+.gate-step h1 { font-size: clamp(36px, 4.3vw, 60px); line-height: 1.04; letter-spacing: -0.045em; font-weight: 300; text-wrap: balance; }
+.gate-step > p, .gate-step .lead { font-size: 17px; line-height: 1.45; color: var(--ink-2); max-width: 46ch; }
+.gate-step h2 { font-size: 17px; font-weight: 600; }
+
+.gate footer .btn { min-height: 64px; padding: 0 28px; border-radius: 32px; font-size: 18px; font-weight: 450; transition: border-radius 0.35s var(--bounce), background 0.2s; }
+.gate footer .btn.primary { flex: 1; }
+.gate footer .btn:not(.primary) { background: var(--tone-2); color: var(--on-tone); }
+.gate footer .btn:active:not(:disabled) { border-radius: 18px; transform: none; }
+.gate .field input, .gate .field .select > :is(select, button) { min-height: 60px; border-radius: 20px; padding-inline: 20px; font-size: 17px; transition: border-radius 0.35s var(--bounce); }
+.gate .field input:focus-visible, .gate .field .select > :is(select, button):focus-visible { border-radius: 30px; }
+.gate .field > label { font-size: 14px; font-weight: 550; padding-left: 4px; }
+.gate .find .btn { min-height: 60px; margin-top: 27px; border-radius: 30px; padding: 0 22px; background: var(--tone-2); color: var(--on-tone); }
+.gate .segmented { border-radius: 26px; background: var(--panel); padding: 4px; }
+.gate .segmented button { min-height: 44px; border-radius: 22px; padding: 0 16px; }
+.gate .segmented .thumb { border-radius: 22px; }
+
+.wave { flex: 1; display: flex; align-items: center; gap: 6px; height: 14px; max-width: 320px; }
+.wave i { height: 5px; border-radius: 3px; background: var(--tone-2); flex: 1; }
+.wave i:first-child {
+  flex: none; height: 14px; border-radius: 0; width: calc(var(--p) * 100%); background: var(--lamp); transition: width 0.7s var(--bounce); animation: wave 1.2s linear infinite;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cpath d='M-10 7Q-5 0 0 7T10 7T20 7T30 7T40 7T50 7' fill='none' stroke='%23000' stroke-width='5'/%3E%3C/svg%3E") repeat-x 0 50% / 40px 14px;
+}
+@keyframes wave { to { mask-position: 40px 50%; } }
+
+.shape { position: relative; flex: none; display: grid; place-items: center; width: 56px; aspect-ratio: 1; color: var(--on-tone); }
+.shape > * { grid-area: 1 / 1; position: relative; }
+.shape > :not(:first-child) { z-index: 1; }
+.shape > svg:first-child { width: 100%; height: 100%; }
+.shape > svg:first-child path { fill: var(--shape, var(--tone)); transition: fill 0.25s; }
+.shape[data-on] { color: var(--on-lamp); --shape: var(--lamp); }
+
+/* Choices: a chosen one takes the colour of the step and rounds off. */
+.picks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.picks.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.picks.many { grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); }
+.pick { position: relative; display: flex; align-items: center; gap: 16px; min-height: 88px; padding: 14px 20px 14px 14px; border-radius: 24px; background: var(--panel); color: var(--ink); text-align: left; transition: border-radius 0.4s var(--bounce), background 0.25s, scale 0.3s var(--bounce); }
+.pick b { display: block; font-size: 18px; font-weight: 450; letter-spacing: -0.01em; }
+.pick small { font-size: 14px; line-height: 1.35; color: var(--ink-2); }
+.pick[aria-checked='true'] { background: var(--deep); color: var(--on-deep); border-radius: 40px; }
+.pick[aria-checked='true'] small { color: inherit; }
+.pick:active { scale: 0.97; }
+.picks.many .pick { flex-direction: column; justify-content: center; gap: 8px; min-height: 124px; padding: 12px 8px; text-align: center; font-size: 14.5px; font-weight: 550; line-height: 1.2; }
+.picks.two .pick { min-height: 76px; padding: 10px 16px 10px 10px; gap: 12px; }
+@media (hover: hover) { .pick:hover:not([aria-checked='true']) { background: color-mix(in oklab, var(--panel), var(--tone) 45%); } }
+
+.big-counter { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.big-counter > div { display: flex; align-items: center; gap: 8px; }
+.big-counter output { min-width: 56px; text-align: center; font-size: 44px; font-weight: 300; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.big-counter .icon-btn { width: 56px; height: 56px; border-radius: 28px; background: var(--tone-2); color: var(--on-tone); transition: border-radius 0.35s var(--bounce); }
+.big-counter .icon-btn:active { border-radius: 16px; }
+.gate .slider { --track: linear-gradient(to right, var(--lamp) calc(100% * var(--p) - 6px), transparent 0 calc(100% * var(--p) + 8px), var(--tone-2) 0); }
+.gate .slider-head { font-size: 17px; font-weight: 600; }
+.gate .slider-head > span { color: inherit; }
+.gate .slider input { --track: inherit; height: 52px; }
+.gate .slider input::-webkit-slider-runnable-track { height: 20px; border-radius: 10px; }
+.gate .slider input::-moz-range-track { height: 20px; border-radius: 10px; }
+.gate .slider input::-webkit-slider-thumb { width: 6px; height: 48px; margin-top: -14px; border-radius: 3px; background: var(--accent); box-shadow: none; }
+.gate .slider input::-moz-range-thumb { width: 6px; height: 48px; border-radius: 3px; background: var(--accent); box-shadow: none; }
+
+@media (max-width: 759.98px) {
+  .gate { grid-template: 34dvh minmax(0, 1fr) / minmax(0, 1fr); }
+  .gate-stage { margin: 0; border-radius: 0 0 40px 40px; }
+  .gate-stage > .shape { width: 170px; }
+  .gate-body { align-content: start; }
+  .gate-sheet > header { padding-top: 14px; min-height: 0; gap: 14px; }
+  .gate-sheet > footer { padding-block: 10px calc(14px + var(--safe-b)); }
+  .gate footer .btn { min-height: 58px; padding: 0 20px; }
+  .gate-step { gap: 16px; }
+  .picks.two .pick { padding: 8px; gap: 8px; }
+  .picks.two .pick b { font-size: 15.5px; }
+  .picks.two .shape { width: 46px; }
+}
+@media (max-width: 359.98px) { .picks.two .shape { display: none; } .picks.two .pick { justify-content: center; } }
+@media (max-width: 759.98px) and (max-height: 620px) { .gate { grid-template-rows: 22dvh minmax(0, 1fr); } }
+@media (max-height: 520px) and (min-width: 600px) { .gate { grid-template: minmax(0, 1fr) / 38% minmax(0, 1fr); } .gate-stage { margin: 8px 0 8px 8px; border-radius: 28px; } .gate footer .btn { min-height: 48px; } }
+@media (prefers-reduced-motion: reduce) { .wave i:first-child, .gate-stage > .shape > svg:first-child { animation: none; } }

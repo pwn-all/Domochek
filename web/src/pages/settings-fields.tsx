@@ -1,0 +1,75 @@
+import { LocateFixed, Plus, Search, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { strings } from '../i18n'
+import { get, type Settings, type Zone } from '../lib/api'
+import { attempt } from '../lib/store'
+import { Button, IconButton, NumberField, SelectField, SwitchRow, TextField } from '../ui'
+
+const t = strings({
+  en: { price: 'Price per kWh', night: 'Price depends on the time', nightHint: 'Night, weekend or peak rates', currency: 'Currency', feedIn: 'Paid for exported kWh', zone: 'Name', from: 'From', to: 'To', zonePrice: 'Price', addZone: 'Add a rate', removeZone: 'Remove this rate', nightName: 'Night', city: 'Town or city', cityHint: 'The name is looked up at open-meteo.com. Coordinates are kept on the hub.', find: 'Find', here: 'Use my position', none: 'Nothing found', set: 'Set to {name}', forecast: 'Weather forecast', forecastHint: 'Asks open-meteo.com for this area, rounded to about a kilometre' },
+  ru: { price: 'Цена за кВт·ч', night: 'Цена зависит от времени', nightHint: 'Ночной, выходной или пиковый тариф', currency: 'Валюта', feedIn: 'Платят за отданный кВт·ч', zone: 'Название', from: 'С', to: 'До', zonePrice: 'Цена', addZone: 'Добавить тариф', removeZone: 'Удалить тариф', nightName: 'Ночь', city: 'Город', cityHint: 'Название ищется на open-meteo.com. Координаты хранятся на хабе.', find: 'Найти', here: 'Моё местоположение', none: 'Ничего не найдено', set: 'Выбрано: {name}', forecast: 'Прогноз погоды', forecastHint: 'Запрашивается на open-meteo.com для этого района, с точностью около километра' },
+})
+interface Props { value: Settings; onChange: (s: Settings) => void }
+
+const CURRENCIES = ['EUR', 'USD', 'GBP', 'UAH', 'RUB', 'BYN', 'KZT', 'PLN', 'CZK', 'CHF', 'SEK', 'NOK', 'DKK', 'TRY', 'GEL', 'AMD', 'ILS', 'INR', 'CNY', 'JPY', 'CAD', 'AUD', 'BRL'] as const
+
+export function TariffFields({ value, onChange, compact }: Props & { compact?: boolean }) {
+  const { tariff } = value
+  const set = (patch: Partial<Settings['tariff']>) => onChange({ ...value, tariff: { ...tariff, ...patch } })
+  const zone = (i: number, patch: Partial<Zone>) => set({ zones: tariff.zones.map((z, k) => (k === i ? { ...z, ...patch } : z)) })
+  return (
+    <div className="stack">
+      <div className="grid2">
+        <NumberField label={t('price')} value={tariff.price} onChange={(price) => set({ price })} />
+        <SelectField label={t('currency')} value={value.currency as (typeof CURRENCIES)[number]} options={CURRENCIES.map((c) => [c, c] as const)} onChange={(currency) => onChange({ ...value, currency })} />
+        {!compact && <NumberField label={t('feedIn')} value={tariff.feedIn} onChange={(feedIn) => set({ feedIn })} />}
+      </div>
+      <SwitchRow label={t('night')} hint={t('nightHint')} checked={tariff.zones.length > 0}
+        onChange={(on) => set({ zones: on ? [{ name: t('nightName'), from: '23:00', to: '07:00', price: +(tariff.price / 2).toFixed(3), days: [] }] : [] })} />
+      {tariff.zones.map((z, i) => (
+        <div key={i} className="zone">
+          <TextField label={t('zone')} value={z.name} onChange={(name) => zone(i, { name })} />
+          <TextField label={t('from')} type="time" value={z.from} onChange={(from) => zone(i, { from })} />
+          <TextField label={t('to')} type="time" value={z.to} onChange={(to) => zone(i, { to })} />
+          <NumberField label={t('zonePrice')} value={z.price} onChange={(price) => zone(i, { price })} />
+          <IconButton label={t('removeZone')} onClick={() => set({ zones: tariff.zones.filter((_, k) => k !== i) })}><Trash2 size={18} /></IconButton>
+        </div>
+      ))}
+      {tariff.zones.length > 0 && tariff.zones.length < 6 && <Button className="start" tone="quiet" icon={<Plus size={18} />} onClick={() => set({ zones: [...tariff.zones, { name: '', from: '17:00', to: '20:00', price: tariff.price, days: [] }] })}>{t('addZone')}</Button>}
+    </div>
+  )
+}
+
+interface Place { name: string; country?: string; admin1?: string; latitude: number; longitude: number }
+
+export function LocationField({ value, onChange }: Props) {
+  const [query, setQuery] = useState('')
+  const [found, setFound] = useState<Place[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const pick = (lat: number, lon: number, name: string) => {
+    onChange({ ...value, location: { lat: +lat.toFixed(4), lon: +lon.toFixed(4), name }, forecast: true })
+    setFound(null)
+    setQuery('')
+  }
+  async function find(e: React.FormEvent) {
+    e.preventDefault()
+    if (!query.trim()) return
+    setBusy(true)
+    const r = await attempt(get<{ results?: Place[] }>(`/geocode?q=${encodeURIComponent(query.trim())}`))
+    if (r) setFound(r.results ?? [])
+    setBusy(false)
+  }
+  return (
+    <div className="stack">
+      <form className="find" onSubmit={find}>
+        <TextField label={t('city')} hint={value.location ? t('set', { name: value.location.name || `${value.location.lat}, ${value.location.lon}` }) : t('cityHint')} value={query} onChange={setQuery} type="search" />
+        <Button type="submit" busy={busy} icon={<Search size={18} />}>{t('find')}</Button>
+      </form>
+      {found && (found.length ? (
+        <ul className="pick-list">{found.map((p, i) => <li key={i}><button type="button" onClick={() => pick(p.latitude, p.longitude, p.name)}><b>{p.name}</b><span>{[p.admin1, p.country].filter(Boolean).join(', ')}</span></button></li>)}</ul>
+      ) : <p className="hint">{t('none')}</p>)}
+      {isSecureContext && 'geolocation' in navigator && <Button className="start" tone="quiet" icon={<LocateFixed size={18} />} onClick={() => navigator.geolocation.getCurrentPosition((p) => pick(p.coords.latitude, p.coords.longitude, ''))}>{t('here')}</Button>}
+      {value.location && <SwitchRow label={t('forecast')} hint={t('forecastHint')} checked={value.forecast} onChange={(forecast) => onChange({ ...value, forecast })} />}
+    </div>
+  )
+}

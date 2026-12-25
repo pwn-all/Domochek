@@ -1,0 +1,46 @@
+[Unit]
+Description=Domochek hub
+After=network-online.target mosquitto.service bluetooth.service go2rtc.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/domochek
+Environment=DOMOCHEK_DATA=/var/lib/domochek DOMOCHEK_HTTP_PORT=80 DOMOCHEK_HTTPS_PORT=443
+EnvironmentFile=-/etc/domochek/hub.env
+User=domochek
+StateDirectory=domochek
+StateDirectoryMode=0700
+Restart=always
+RestartSec=3
+# Lets the hub flush its last measurements before it is stopped.
+TimeoutStopSec=20
+
+# A plugin that takes all the memory is stopped, and the hub goes on.
+MemoryMax=60%
+TasksMax=1024
+OOMPolicy=continue
+LimitNOFILE=65536
+LimitCORE=0
+
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+LockPersonality=yes
+RemoveIPC=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @mount
+SystemCallErrorNumber=EPERM
+# Plugins run in bubblewrap, which makes namespaces and a /proc of its own. RestrictNamespaces, RestrictSUIDSGID, DynamicUser,
+# ProtectKernelTunables, ProtectKernelLogs, ProtectHostname, ProtectProc and ProcSubset would stop it from starting.
+
+[Install]
+WantedBy=multi-user.target

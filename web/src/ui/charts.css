@@ -1,0 +1,39 @@
+/* Order is fixed: it is what keeps neighbours apart for colour-blind readers. Checked against --panel in both themes. */
+:root { --c1: #ea6f38; --c2: #00968a; --c3: #d99a00; --c4: #b0508f; --c5: #5f74d0; }
+:root[data-theme='dark'] { --c1: #e8743c; --c2: #00a192; --c3: #c48a10; --c4: #bd5c9b; --c5: #7083e0; }
+
+.chart { width: 100%; min-width: 0; }
+.chart .plot { position: relative; }
+.chart svg { display: block; touch-action: pan-y; overflow: visible; }
+.chart .grid { stroke: var(--line); stroke-width: 1; opacity: 0.6; }
+.chart .base { stroke: var(--ink-2); stroke-width: 1; opacity: 0.6; }
+.chart .tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .wash { fill: currentColor; opacity: 0.12; }
+.chart .dot { fill: currentColor; stroke: var(--panel); stroke-width: 2; }
+.chart .cross { stroke: var(--ink-2); stroke-width: 1; }
+.chart .bar { outline: none; transition: opacity 0.12s; }
+.chart .bar[data-dim='true'] { opacity: 0.45; }
+.chart .grow { transform-box: fill-box; transform-origin: bottom; animation: grow 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.chart .grow.down { transform-origin: top; }
+@keyframes grow { from { transform: scaleY(0); } }
+.chart .bar:focus-visible > rect:first-child { stroke: var(--accent); stroke-width: 2; }
+.chart-empty { color: var(--ink-2); min-height: 96px; display: grid; place-items: center; text-align: center; }
+.tip { position: absolute; top: 0; pointer-events: none; z-index: 5; display: grid; gap: 4px; padding: 10px 12px; border-radius: var(--r-s); background: var(--panel); box-shadow: 0 0 0 1px var(--line), var(--shadow); font-size: 13px; max-width: 220px; }
+.tip-title { color: var(--ink-2); }
+.tip-row { display: grid; grid-template-columns: 12px auto 1fr; align-items: center; gap: 0 6px; }
+.tip-row i { height: 3px; border-radius: 2px; }
+.tip-row span { color: var(--ink-2); }
+.tip-row small { grid-column: 2 / -1; color: var(--ink-2); }
+.chart figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; font-size: 13px; color: var(--ink-2); }
+.legend { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; }
+.legend i.sq { width: 10px; height: 10px; border-radius: 3px; }
+.chart figcaption button { margin-left: auto; min-height: 36px; color: var(--accent); font-weight: 500; }
+.chart-table { max-height: 260px; overflow: auto; }
+.chart-table table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.chart-table th { position: sticky; top: 0; background: var(--panel); text-align: right; font-weight: 500; color: var(--ink-2); }
+.chart-table th, .chart-table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.chart-table th:first-child, .chart-table td:first-child { text-align: left; }
+.spark { width: 100%; height: 28px; display: block; }
+.spark path { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }

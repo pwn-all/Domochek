@@ -1,0 +1,18 @@
+/target
+/target-*
+/data
+node_modules
+/web/dist
+*.log
+/dist
+/packaging/domochek
+# Never to be published: what a hub keeps about a home, and its keys.
+data/
+*.db
+*.jks
+*.db-*
+*.key
+*.pem
+.env*
+hub.env
+*.tsbuildinfo

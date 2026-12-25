@@ -1,0 +1,11 @@
+.dial { width: 100%; max-width: 330px; margin: 0 auto; }
+.dial svg { display: block; width: 100%; touch-action: pan-y; cursor: grab; border-radius: 12px; }
+.dial line { stroke: currentColor; opacity: 0.2; stroke-width: 5.5; }
+.dial line.on { stroke: var(--lamp); }
+.dial-value { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: -58px; position: relative; pointer-events: none; }
+.dial-value output { min-width: 86px; text-align: center; font-size: 42px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.dial-value button { pointer-events: auto; position: relative; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #2a2522; }
+.panel .dial-value button:not(.up) { background: var(--panel-2); color: var(--ink); }
+.dial-value button::after { content: ''; position: absolute; inset: -5px; }
+.dial-value .up { background: var(--lamp); color: var(--on-lamp); }
+.dial-ends { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; font-size: 13px; font-variant-numeric: tabular-nums; }

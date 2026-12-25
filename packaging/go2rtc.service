@@ -1,0 +1,42 @@
+[Unit]
+Description=go2rtc, camera streams for Domochek
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# The file with the password belongs to root; systemd hands the service a private copy.
+LoadCredential=go2rtc.yaml:/etc/domochek/go2rtc.yaml
+ExecStart=/usr/local/bin/go2rtc -config %d/go2rtc.yaml
+DynamicUser=yes
+Restart=always
+RestartSec=3
+
+# It reads whatever cameras send and is open to the home network, so it gets as little as possible.
+MemoryMax=40%
+TasksMax=256
+LimitCORE=0
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+UMask=0077
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ProcSubset=pid
+LockPersonality=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

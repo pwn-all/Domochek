@@ -1,0 +1,56 @@
+import { locale, strings } from '../i18n'
+
+export const t = strings({
+  en: {
+    plan: 'Floor plan', m: 'm', m2: 'm²', deg: '°',
+    select: 'Select', room: 'Room', wall: 'Wall', fence: 'Fence', door: 'Door', window: 'Window', garage: 'Garage door', garageTool: 'Garage', add: 'Furnish',
+    undo: 'Undo', redo: 'Redo', fit: 'Fit to screen', close: 'Close', done: 'Done', cancel: 'Cancel',
+    north: 'North: {n}°. Drag to turn', northField: 'Plan top faces', 
+    hintRoom: 'Drag a rectangle to make a room', hintWall: 'Tap corner after corner, or drag one wall', hintWallNext: 'Tap the next corner or type a length',
+    hintOpening: 'Tap a wall to put it in', hintDoor: 'Tap beside a wall: the door opens to that side', flipSide: 'Open to the other side', flipHinge: 'Hinges on the other end', hintPlace: 'Tap the plan to place: {name}', hintArea: 'Drag to draw it at its size, or just tap: {name}',
+    hintFence: 'Tap corner after corner round the grounds', fenceAll: 'Fence everything in', coverWalls: 'Cover with a roof', onWalls: 'It lies on the walls, so it is as high as they are.', fenceNote: 'Doors and garage doors make gates in it. Cameras, lamps and sensors can hang on it.',
+    emptyTitle: 'Start with one room', emptyText: 'Choose Room and drag a rectangle. Sizes can be fixed later.',
+    firstTitle: 'Let’s draw your home', firstText: 'Drag a rectangle for the first room, roughly is fine. You can drag any wall or type its exact length afterwards.',
+    nameRoom: 'Name room', roomType: 'What is this room?', name: 'Name', area: 'Area', unname: 'Remove name', roomHint: 'A room is any closed loop of walls.',
+    length: 'Length', thickness: 'Thickness', width: 'Width', height: 'Height', depth: 'Depth', sill: 'Height above floor', rotation: 'Rotation', size: 'Size',
+    duplicate: 'Duplicate', delete: 'Delete', rotate: 'Rotate 90°',
+    kwp: 'Peak power, kWp', tilt: 'Tilt', kwh: 'Capacity, kWh', kw: 'Power, kW', mount: 'Mounted', roof: 'On the roof', ground: 'On the ground',
+    mountHeight: 'Mounting height', device: 'Device', notBound: 'Not linked to a device yet',
+    search: 'Search furniture and equipment', nothing: 'Nothing found', all: 'All',
+    g_building: 'Buildings', g_bedroom: 'Bedroom', g_living: 'Living room', g_kitchen: 'Kitchen', g_bath: 'Bathroom', g_utility: 'Utility', g_outdoor: 'Outdoors', g_energy: 'Energy', g_device: 'Devices',
+    b_garage: 'Garage', b_annex: 'Annex',
+    level: 'Level', levels: 'Levels', levelName: 'Level name', ceiling: 'Ceiling height', elevation: 'Floor is {n} above ground',
+    addLevel: 'Add level', floorAbove: 'Floor above', basement: 'Basement', attic: 'Attic', copyWalls: 'Start from the outer walls',
+    floorN: 'Floor {n}', groundFloor: 'Ground floor', deleteLevel: 'Delete level', deleteAsk: 'Delete “{name}” with everything on it?', levelSettings: '{name}: settings',
+    house: 'House', roofType: 'Roof', roof_none: 'None', roof_flat: 'Flat', roof_gable: 'Gable',
+    firstLevel: 'Add the first floor', less: 'Less', more: 'More',
+  },
+  ru: {
+    plan: 'План этажа', m: 'м', m2: 'м²', deg: '°',
+    select: 'Выбор', room: 'Комната', wall: 'Стена', fence: 'Забор', door: 'Дверь', window: 'Окно', garage: 'Ворота', garageTool: 'Ворота', add: 'Мебель',
+    undo: 'Отменить', redo: 'Вернуть', fit: 'Показать весь план', close: 'Закрыть', done: 'Готово', cancel: 'Отмена',
+    north: 'Север: {n}°. Потяните, чтобы повернуть', northField: 'Верх плана смотрит на',
+    hintRoom: 'Протяните прямоугольник — получится комната', hintWall: 'Ставьте углы один за другим или протяните одну стену', hintWallNext: 'Поставьте следующий угол или введите длину',
+    hintOpening: 'Коснитесь стены, чтобы вставить', hintDoor: 'Коснитесь рядом со стеной: дверь откроется в эту сторону', flipSide: 'Открывать в другую сторону', flipHinge: 'Петли с другого края', hintPlace: 'Коснитесь плана, чтобы поставить: {name}', hintArea: 'Протяните, чтобы нарисовать нужного размера, или просто коснитесь: {name}',
+    hintFence: 'Ставьте углы один за другим вокруг участка', fenceAll: 'Обнести весь участок', coverWalls: 'Накрыть крышей', onWalls: 'Лежит на стенах, поэтому высота такая же, как у них.', fenceNote: 'Калитка и ворота ставятся инструментами «Дверь» и «Ворота». На забор можно вешать камеры, лампы и датчики.',
+    emptyTitle: 'Начните с одной комнаты', emptyText: 'Выберите «Комната» и протяните прямоугольник. Размеры можно поправить потом.',
+    firstTitle: 'Нарисуем ваш дом', firstText: 'Протяните прямоугольник первой комнаты — можно на глаз. Потом любую стену можно подвинуть или задать ей точную длину.',
+    nameRoom: 'Назвать', roomType: 'Что это за комната?', name: 'Название', area: 'Площадь', unname: 'Убрать название', roomHint: 'Комната — это любой замкнутый контур стен.',
+    length: 'Длина', thickness: 'Толщина', width: 'Ширина', height: 'Высота', depth: 'Глубина', sill: 'Высота от пола', rotation: 'Поворот', size: 'Размер',
+    duplicate: 'Дублировать', delete: 'Удалить', rotate: 'Повернуть на 90°',
+    kwp: 'Пиковая мощность, кВт·п', tilt: 'Наклон', kwh: 'Ёмкость, кВт·ч', kw: 'Мощность, кВт', mount: 'Установлены', roof: 'На крыше', ground: 'На земле',
+    mountHeight: 'Высота установки', device: 'Устройство', notBound: 'Пока не привязано к устройству',
+    search: 'Поиск мебели и техники', nothing: 'Ничего не нашлось', all: 'Всё',
+    g_building: 'Постройки', g_bedroom: 'Спальня', g_living: 'Гостиная', g_kitchen: 'Кухня', g_bath: 'Ванная', g_utility: 'Хозяйство', g_outdoor: 'Двор', g_energy: 'Энергия', g_device: 'Устройства',
+    b_garage: 'Гараж', b_annex: 'Пристройка',
+    level: 'Этаж', levels: 'Этажи', levelName: 'Название этажа', ceiling: 'Высота потолка', elevation: 'Пол на {n} от земли',
+    addLevel: 'Добавить этаж', floorAbove: 'Этаж выше', basement: 'Подвал', attic: 'Мансарда', copyWalls: 'Начать с наружных стен',
+    floorN: 'Этаж {n}', groundFloor: 'Первый этаж', deleteLevel: 'Удалить этаж', deleteAsk: 'Удалить «{name}» со всем, что на нём?', levelSettings: '{name}: настройки',
+    house: 'Дом', roofType: 'Крыша', roof_none: 'Нет', roof_flat: 'Плоская', roof_gable: 'Двускатная',
+    firstLevel: 'Добавить первый этаж', less: 'Меньше', more: 'Больше',
+  },
+})
+
+export const num = (v: number, digits = 2) => v.toLocaleString(locale(), { minimumFractionDigits: digits, maximumFractionDigits: digits })
+export const metres = (v: number) => `${num(v)} ${t('m')}`
+export const sqm = (v: number) => `${num(v, 1)} ${t('m2')}`

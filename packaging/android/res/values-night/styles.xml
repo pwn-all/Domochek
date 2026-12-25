@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="lamp">#f0834f</color>
+  <color name="ground">#1e1917</color>
+  <color name="panel">#403935</color>
+  <color name="ink">#f7f3f0</color>
+  <color name="ink_2">#bcb1aa</color>
+  <color name="accent">#f7f3f0</color>
+  <color name="on_accent">#2a2522</color>
+  <bool name="day">false</bool>
+</resources>

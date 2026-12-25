@@ -1,0 +1,49 @@
+.shell { height: 100dvh; display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.skip { position: absolute; left: -999px; z-index: 200; padding: 12px 16px; background: var(--panel); border-radius: var(--r-s); }
+.skip:focus { left: 12px; top: 12px; }
+.page { overflow-y: auto; outline: none; padding: calc(28px + var(--safe-t)) calc(24px + var(--safe-r)) 32px 24px; }
+.page-in { max-width: 1120px; margin: 0 auto; display: grid; gap: 20px; }
+/* A track the colour of the page would vanish on it. */
+.page-head .segmented { background: var(--panel); }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+
+.rail { display: flex; flex-direction: column; gap: 4px; padding: calc(16px + var(--safe-t)) 8px calc(16px + var(--safe-b)) calc(8px + var(--safe-l)); width: calc(92px + var(--safe-l)); overflow-y: auto; }
+.rail a:last-child { margin-top: auto; }
+.rail a, .tabs a, .tabs button { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border-radius: var(--r-m); color: var(--ink-2); font-size: 11.5px; font-weight: 500; text-decoration: none; text-align: center; }
+.nav-icon { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 24px; transition: background 0.2s, color 0.2s; }
+[aria-current='page'] .nav-icon { background: var(--accent); color: var(--on-accent); }
+.rail [aria-current='page'], .tabs [aria-current='page'] { color: var(--ink); }
+.badge { position: absolute; top: 9px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 0 2px var(--panel); }
+@media (hover: hover) { .rail a:hover:not([aria-current]) .nav-icon { background: var(--panel); } }
+@media (max-height: 640px) and (min-width: 700px) { .rail { gap: 0; padding-block: 6px; } .rail a { padding: 2px; } .rail .nav-icon { height: 34px; } }
+
+@media (max-width: 699.98px) {
+  .shell { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+  .tabs { position: fixed; left: 12px; right: 12px; bottom: calc(10px + var(--safe-b)); max-width: 460px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 7px; border-radius: 38px; background: var(--deep); box-shadow: 0 10px 30px rgb(20 14 10 / 0.35); z-index: 30; }
+  .tabs a, .tabs button { gap: 0; padding: 0; font-size: 10.5px; color: var(--on-deep-2); }
+  .tabs .nav-icon { width: 100%; height: 36px; border-radius: 18px; }
+  .tabs [aria-current='page'] { color: var(--on-deep); }
+  .tabs [aria-current='page'] .nav-icon { background: #fff; color: #e06a33; }
+  .tabs .badge { right: calc(50% - 16px); top: 6px; box-shadow: none; background: var(--lamp); }
+  .page { padding: calc(20px + var(--safe-t)) 14px calc(110px + var(--safe-b)); }
+  .page-in { gap: 14px; }
+  .card { padding: 16px; }
+}
+.more { display: grid; gap: 4px; }
+.more a { display: flex; align-items: center; gap: 12px; min-height: 52px; color: var(--ink); text-decoration: none; font-weight: 500; }
+
+.splash { min-height: 100dvh; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; color: var(--ink-2); }
+.splash h1 { color: var(--ink); }
+.pulse { animation: pulse 1.4s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.35; } }
+.offline { position: sticky; top: 0; z-index: 10; margin-bottom: 12px; padding: 10px 14px; border-radius: var(--r-m); background: var(--ink); color: var(--panel); font-size: 14px; }
+.home-main > .offline { position: absolute; z-index: 40; left: 12px; right: 12px; top: 12px; }
+/* This one stays until the page is reloaded, so it makes room for itself. */
+.home-main:has(> .offline[role='status']) { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.home-main > .offline[role='status'] { position: static; margin: calc(12px + var(--safe-t)) 12px 4px; }
+.offline button { margin-left: 8px; font-weight: 600; text-decoration: underline; }
+
+.full { height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.full > header { display: flex; align-items: center; gap: 12px; padding: calc(8px + var(--safe-t)) calc(12px + var(--safe-r)) 8px calc(12px + var(--safe-l)); background: var(--panel); }
+.full > header h1 { font-size: 17px; font-weight: 550; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.01em; }
+.full > div { position: relative; min-height: 0; }

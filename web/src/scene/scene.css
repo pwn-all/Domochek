@@ -1,0 +1,48 @@
+.mh-scene { position: relative; width: 100%; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mh-scene.is-placing { cursor: crosshair; }
+.mh-scene.is-editing { cursor: grab; }
+.mh-overlay { isolation: isolate; position: absolute; inset: 0; pointer-events: none; overflow: hidden; font: 500 12px/1 var(--font); font-variant-numeric: tabular-nums; }
+.mh-anchor { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
+
+/* A chip on a short stem above the device. Taps are resolved by the canvas within 22 px of the chip's centre. */
+.mh-marker {
+  position: absolute; left: 0; bottom: 10px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; height: 28px; min-width: 28px; padding: 0 6px; box-sizing: border-box; justify-content: center;
+  border-radius: 14px; background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow); white-space: nowrap;
+  transition: opacity 0.25s, background-color 0.25s, color 0.25s, border-color 0.25s, scale 0.2s;
+}
+.mh-marker::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 9px; margin-left: -0.5px; background: var(--ink-2); opacity: 0.7; }
+.mh-marker span { padding-right: 2px; }
+.mh-marker.is-compact span { display: none; }
+.mh-marker.is-dot { height: 10px; min-width: 10px; padding: 0; bottom: 19px; border-color: var(--ink-2); box-shadow: none; }
+.mh-marker.is-dot > * { display: none; }
+.mh-marker.is-dot::after { height: 18px; }
+.mh-marker.is-on { background: var(--lamp); color: var(--on-lamp); border-color: transparent; }
+.mh-marker.is-alert { color: var(--danger); border-color: var(--danger); }
+.mh-marker.is-unbound { background: color-mix(in srgb, var(--panel) 55%, transparent); border-style: dashed; border-color: var(--ink-2); color: var(--ink-2); box-shadow: none; }
+.mh-marker.is-offline { color: var(--ink-2); background: var(--panel-2); opacity: 0.6; box-shadow: none; }
+.mh-marker.is-quiet { opacity: 0.45; }
+.mh-marker.is-danger { --hue: var(--alarm); background: var(--hue); color: #fff; border-color: transparent; font-weight: 650; }
+.mh-marker.is-leak { --hue: var(--alarm-leak); }
+.mh-marker.is-co2 { --hue: var(--alarm-co2); }
+.mh-marker.is-danger::before { border-color: var(--hue) !important; }
+/* Behind a wall or the roof: there, but not on this side. */
+.mh-marker.is-hidden:not(.is-danger, :has(.mh-caught)) { opacity: 0.5; box-shadow: none; }
+.mh-marker.is-selected { border-color: var(--accent); outline: 2px solid var(--accent); outline-offset: 1px; scale: 1.12; opacity: 1; }
+.mh-marker.is-hub { border-color: var(--lamp); height: 32px; border-radius: 16px; padding: 0 9px; }
+.mh-marker.is-ghost { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+.mh-caught { position: absolute; left: 50%; bottom: calc(100% + 8px); width: 132px; aspect-ratio: 16 / 9; margin-left: -66px; object-fit: cover; border-radius: 12px; border: 2px solid var(--panel); box-shadow: var(--shadow); pointer-events: auto; cursor: pointer; animation: mh-caught 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); transform-origin: 50% 110%; }
+.mh-marker:is(.is-compact, .is-dot) > .mh-caught { display: block; }
+@keyframes mh-caught { from { transform: scale(0.2); opacity: 0; } }
+.mh-marker.is-pulse::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; border: 2px solid var(--danger); animation: mh-pulse 1.4s ease-out infinite; }
+@keyframes mh-pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.9); opacity: 0; } }
+
+.mh-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; white-space: nowrap; color: #2a2522; font-size: 13px; font-weight: 550; letter-spacing: 0.01em; text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 10px rgb(255 255 255 / 0.8); }
+.mh-label b { font-weight: 700; font-size: 15px; }
+.mh-label.is-selected { color: var(--accent); }
+.mh-scene.is-dark .mh-label { color: #f7f3f0; text-shadow: 0 0 2px #000, 0 0 4px #000, 0 0 10px rgb(0 0 0 / 0.8); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-marker { transition: none; }
+  .mh-marker.is-pulse::before { animation: none; transform: scale(1.25); opacity: 0.6; }
+}

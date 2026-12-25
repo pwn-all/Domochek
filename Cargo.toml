@@ -1,0 +1,76 @@
+[package]
+name = "domochek"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/pwn-all/Domochek"
+description = "Local-first smart home hub with a 3D digital twin, built for Raspberry Pi 5"
+
+[features]
+default = ["bluetooth"]
+bluetooth = ["dep:bluer", "dep:ccm", "dep:dbus"]
+
+[dependencies]
+aes = "0.8"
+anyhow = "1"
+argon2 = "0.6"
+async-trait = "0.1"
+axum = { version = "0.8", features = ["ws"] }
+axum-server = { version = "0.9", features = ["tls-rustls"] }
+base64 = "0.22"
+ccm = { version = "0.5", optional = true }
+chrono = { version = "0.4", features = ["serde"] }
+futures-util = "0.3"
+hex = "0.4"
+# Face recognition: decoding pictures and running the models, both in plain Rust, so no AVX and no C++ libraries.
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+instant-acme = { version = "0.8.6", default-features = false, features = ["ring", "rcgen"] }
+libc = "0.2"
+md-5 = "0.10"
+mdns-sd = "0.23"
+mime_guess = "2"
+rand = "0.9"
+rcgen = { version = "0.14", features = ["x509-parser"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "stream", "form", "query"] }
+roxmltree = "0.21"
+# Without its default features: they bring a second TLS back end.
+rumqttc = { version = "0.25", default-features = false, features = ["use-rustls-no-provider"] }
+rusqlite = { version = "0.44", features = ["bundled", "backup"] }
+rust-embed = "8"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rustls-webpki = { version = "0.103", default-features = false, features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.10"
+sha2 = "0.10"
+time = "0.3"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.30", features = ["rustls-tls-webpki-roots"] }
+tower-http = { version = "0.7", features = ["compression-gzip", "timeout"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tract-onnx = "0.23"
+webpki-roots = "1"
+x509-parser = "0.18"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+
+# On Android the app listens, see src/adapters/bluetooth/android.rs.
+[target.'cfg(not(target_os = "android"))'.dependencies]
+bluer = { version = "0.17", features = ["bluetoothd"], optional = true }
+# Only to compile libdbus in: the binary then runs on any 64-bit Linux without extra packages.
+dbus = { version = "0.9", features = ["vendored"], optional = true }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+
+[profile.dev]
+debug = 1
+
+# Password hashing is painfully slow without optimisation, even in dev.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false
+
+[profile.release]
+lto = "thin"
+strip = true

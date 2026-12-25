@@ -1,0 +1,110 @@
+import { outsideSensor } from './climate'
+import { Cloud, CloudDrizzle, CloudFog, CloudHail, CloudLightning, CloudRain, CloudSnow, CloudSun, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { get } from './api'
+import { attempt, useStore } from './store'
+import { sunAt } from './sun'
+import type { Device, Id } from './types'
+
+export interface Forecast {
+  current: { temperature_2m: number; relative_humidity_2m: number; weather_code: number; wind_speed_10m: number; wind_direction_10m?: number }
+  hourly: Record<string, number[]> & { time: number[] }
+  daily: { time: number[]; weather_code: number[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_sum: number[] }
+}
+
+export const CONDITIONS = ['sunny', 'partly', 'cloudy', 'fog', 'rain', 'thunder', 'hail', 'snow'] as const
+export type Condition = (typeof CONDITIONS)[number]
+/** The weather outside right now, from the station, the forecast or both. */
+export interface Weather {
+  condition: Condition | null
+  /** How much of it, 0…1. */
+  strength: number
+  temp: number | null
+  humidity: number | null
+  /** m/s, and the bearing it blows from. */
+  wind: number
+  from: number
+  night: boolean
+  /** Some of it comes from Open-Meteo, whose licence asks for a link beside the data. */
+  area: boolean
+}
+
+/** WMO weather codes. */
+export function fromCode(code: number): [Condition, number] {
+  if (code === 0) return ['sunny', 1]
+  if (code <= 2) return ['partly', code / 2]
+  if (code === 3) return ['cloudy', 1]
+  if (code <= 48) return ['fog', 1]
+  if (code <= 57) return ['rain', 0.25]
+  if (code <= 77) return [code <= 67 ? 'rain' : 'snow', Math.min(1, 0.2 + (code % 10) / 6)]
+  if (code <= 82) return ['rain', (code - 79) / 3]
+  if (code <= 86) return ['snow', (code - 84) / 2]
+  return [code === 95 ? 'thunder' : 'hail', 1]
+}
+const ICON: Record<Condition, LucideIcon> = { sunny: Sun, partly: CloudSun, cloudy: Cloud, fog: CloudFog, rain: CloudRain, thunder: CloudLightning, hail: CloudHail, snow: CloudSnow }
+export const conditionIcon = (c: Condition, strength = 1, night = false): LucideIcon => (c === 'sunny' && night ? Moon : c === 'rain' && strength < 0.3 ? CloudDrizzle : ICON[c])
+export const skyIcon = (code: number) => conditionIcon(...fromCode(code))
+
+const num = (v: unknown) => (typeof v === 'number' ? v : null)
+
+/** What the station measures beats the forecast; the forecast knows what no station does: clouds, thunder, hail. `dripping`: its rain gauge has just moved. */
+export function weatherNow(station: Device | undefined, area: Forecast | null, altitude: number, dripping = false): Weather | null {
+  if (!station && !area) return null
+  const all = station?.state ?? {}, told = CONDITIONS.find((c) => c === all.condition)
+  // A virtual station makes its numbers up, so a real forecast wins over it.
+  const own = area && !told && station?.adapter === 'demo' ? {} : all
+  const temp = num(own.temperature) ?? area?.current.temperature_2m ?? null
+  const rest = {
+    temp, humidity: num(own.humidity) ?? area?.current.relative_humidity_2m ?? null, night: altitude < -2,
+    wind: num(own.wind_speed) ?? area?.current.wind_speed_10m ?? 2, from: num(own.wind_direction) ?? area?.current.wind_direction_10m ?? 240, area: !!area,
+  }
+  if (told) return { ...rest, condition: told, strength: 0.8, area: false }
+  let [condition, strength]: [Condition | null, number] = area ? fromCode(area.current.weather_code) : [null, 1]
+  const lux = num(own.illuminance)
+  if (!condition && lux !== null) {
+    // Full sun gives about 120 000 lx straight above. Near the horizon light says nothing about clouds.
+    const share = lux / (120_000 * Math.sin((altitude * Math.PI) / 180))
+    condition = altitude < 8 || share > 0.45 ? 'sunny' : share > 0.18 ? 'partly' : 'cloudy'
+  }
+  const perHour = station?.capabilities.some((c) => c.id === 'rain' && c.unit === 'mm/h')
+  const rate = num(own.rain_rate) ?? (perHour ? num(own.rain) : null)
+  if (rate || (dripping && own === all)) {
+    if (condition !== 'thunder' && condition !== 'hail') condition = temp !== null && temp <= 1 ? 'snow' : 'rain'
+    strength = Math.min(1, 0.3 + (rate ?? 1) / 6)
+  } else if (rate === 0 && condition === 'rain') condition = 'cloudy'
+  return { ...rest, condition: condition ?? (rate === 0 ? 'sunny' : null), strength }
+}
+
+const gauges = new Map<Id, { total: number; at: number }>()
+/** Most gauges only count millimetres up: it rains while the count moves.
+ *  shortcut: a page opened in the rain learns of it at the next tick of the gauge, ask the hub for the last change if that is too late. */
+function drips(d: Device): boolean {
+  const total = d.state.rain, last = gauges.get(d.id)
+  if (typeof total !== 'number') return false
+  if (!last || total < last.total) gauges.set(d.id, { total, at: 0 })
+  else if (total > last.total) gauges.set(d.id, { total, at: Date.now() })
+  return Date.now() - gauges.get(d.id)!.at < 10 * 60_000
+}
+
+/** Weather for the home's area; null until it arrives, and for good when the owner has not allowed asking for it. */
+export function useForecast(): Forecast | null {
+  const place = useStore((s) => (s.settings?.forecast && s.settings.location ? `${s.settings.location.lat} ${s.settings.location.lon}` : null))
+  const [area, setArea] = useState<Forecast | null>(null)
+  useEffect(() => {
+    let live = true
+    setArea(null)
+    if (!place) return
+    const load = (f: Promise<Forecast | null | undefined>) => void f.then((f) => live && f && setArea(f), () => {})
+    load(attempt(get<Forecast | null>('/weather')))
+    // The hub itself asks every half an hour at most.
+    const i = setInterval(() => load(get<Forecast | null>('/weather')), 10 * 60_000)
+    return () => { live = false; clearInterval(i) }
+  }, [place])
+  return area
+}
+
+export function useWeather(): Weather | null {
+  const station = useStore((s) => outsideSensor(s.home, Object.values(s.devices).filter((d) => d.online))), place = useStore((s) => s.settings?.location ?? null)
+  const area = useForecast()
+  return useMemo(() => weatherNow(station, area, sunAt(Date.now(), place).altitude, !!station && drips(station)), [station, area, place])
+}
