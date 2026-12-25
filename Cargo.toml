@@ -17,7 +17,7 @@ argon2 = "0.6"
 async-trait = "0.1"
 axum = { version = "0.8", features = ["ws"] }
 axum-server = { version = "0.9", features = ["tls-rustls"] }
-base64 = "0.22"
+base64 = "0.23"
 ccm = { version = "0.5", optional = true }
 chrono = { version = "0.4", features = ["serde"] }
 futures-util = "0.3"
