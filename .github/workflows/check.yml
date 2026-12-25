@@ -1,0 +1,26 @@
+name: Check
+on:
+  push: { branches: [main] }
+  pull_request:
+  # Holes are found in libraries that have not changed.
+  schedule: [{ cron: "17 5 * * 1" }]
+permissions: { contents: read }
+jobs:
+  hub:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      # Ubuntu lets only programs with a profile of their own make namespaces; without them the test of the sandbox proves nothing.
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - run: cd web && npm ci && npm run build && npm test
+      - run: cd web && npm audit --audit-level=high
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: DOMOCHEK_REQUIRE_BWRAP=1 cargo test --locked
+      - run: cargo install cargo-audit --locked && cargo audit

@@ -1,0 +1,11 @@
+# Only the hub talks to this service. The installer writes this file anew at every update; the password stays the same.
+api:
+  listen: "127.0.0.1:1984"
+  username: hub
+  password: "@PASSWORD@"
+  local_auth: true
+  allow_paths: ["/api/streams", "/api/frame.jpeg", "/api/stream.mp4", "/api/webrtc"]
+rtsp: { listen: "" }
+# Without ice_servers it would ask Google and Cloudflare for the home's address whenever somebody watches.
+webrtc: { listen: ":8555", ice_servers: [] }
+exec: { allow_paths: ["ffmpeg"] }

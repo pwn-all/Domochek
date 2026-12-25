@@ -1,0 +1,94 @@
+# Builds every package on each change of main or by hand (Actions → Build → Run workflow); a tag like v0.1.0 also publishes them.
+name: Build
+on:
+  push: { branches: [main], tags: ["v*"] }
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: "${{ github.ref_type != 'tag' }}" }
+jobs:
+  linux:
+    # A program needs the C library it was built with or a newer one, so this is the oldest system install.sh accepts.
+    runs-on: ubuntu-24.04
+    container: debian:12
+    strategy: { matrix: { arch: [aarch64, x86_64] } }
+    steps:
+      - run: |
+          apt-get update -qq
+          apt-get install -y -qq ca-certificates curl git python3 build-essential pkg-config gcc-aarch64-linux-gnu
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --target ${{ matrix.arch }}-unknown-linux-gnu
+          git config --global --add safe.directory "$PWD"
+          . "$HOME/.cargo/env" && ./packaging/release.sh ${{ matrix.arch }}
+          rm -r dist/*/
+          # The same in both, and one is enough.
+          [ ${{ matrix.arch }} = x86_64 ] || rm dist/get.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "domochek-${{ matrix.arch }}", path: dist, if-no-files-found: error }
+  install:
+    # The way people do it: from the archive, with a plugin in its sandbox, and once more as an update.
+    needs: linux
+    strategy: { matrix: { include: [{ arch: x86_64, os: ubuntu-24.04 }, { arch: aarch64, os: ubuntu-24.04-arm }] } }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: "domochek-${{ matrix.arch }}", path: dist }
+      - run: |
+          (cd dist && sha256sum -c ./*.sha256 && tar -xzf ./*.tar.gz)
+          ./packaging/try.sh sudo dist/domochek-*-${{ matrix.arch }}/install.sh
+  android:
+    # This machine comes with the Android tools, Java and Go.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 22 }
+      - run: |
+          rustup toolchain install stable --profile minimal --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
+          rustup default stable
+          # Only fetches what this machine does not have yet.
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-29" "platforms;android-36" "build-tools;37.0.0" "ndk;30.0.16248370" > /dev/null
+          export JAVA_HOME=$JAVA_HOME_21_X64 PATH=$JAVA_HOME_21_X64/bin:$PATH
+          ./packaging/release.sh android
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: domochek-android, path: dist, if-no-files-found: error }
+  publish:
+    # A machine of its own: the code of others that runs while building never meets the signing key or the right to publish.
+    if: github.ref_type == 'tag'
+    needs: [install, android]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write, id-token: write, attestations: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: dist, merge-multiple: true }
+      - run: |
+          (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;37.0.0" > /dev/null
+          (cd plugins/wled && python3 -m zipfile -c ../../dist/plugin-wled.zip plugin.json main.py)
+          ./packaging/android/sign.sh
+        env: { ANDROID_KEYSTORE: "${{ secrets.ANDROID_KEYSTORE }}", ANDROID_KEYSTORE_PASSWORD: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" }
+      # Says which source and which build made this file: gh attestation verify <file> --repo pwn-all/Domochek
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.apk
+            dist/*.zip
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env: { GH_TOKEN: "${{ github.token }}" }
+  published:
+    # The one command of the README, with what people now get.
+    if: github.ref_type == 'tag'
+    needs: publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: ./packaging/try.sh bash -c 'curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/latest/download/get.sh" | sudo bash'

@@ -1,0 +1,54 @@
+@import '@fontsource-variable/geologica/wght.css';
+
+/* Warm stone, dark umber, large thin figures. Orange means one thing only: on. Lamps lit, power flowing, the switch thrown. */
+:root {
+  color-scheme: light;
+  --ground: #e9e5e1;
+  --panel: #f7f5f3;
+  --panel-2: #e8e3de;
+  --ink: #2a2522;
+  --ink-2: #6a615b;
+  --line: #d6cfc9;
+  --accent: #2b2623;
+  --on-accent: #ffffff;
+  --lamp: #ee7f4b;
+  --on-lamp: #2b1206;
+  --good: #3b7743;
+  --warn: #964f00;
+  --danger: #b8321f;
+  --alarm: #b8321f; --alarm-leak: #1f7391; --alarm-co2: #6d5a80; /* white text on them, in both themes */
+  --deep: linear-gradient(170deg, #4a433f, #2b2522 75%);
+  --deep-1: #2b2623;
+  --deep-2: #514945;
+  --on-deep: #f8f5f2;
+  --on-deep-2: #bdb2ab;
+  --card: linear-gradient(170deg, #f1eeea, #d8d1cb);
+  --shadow: 0 1px 2px rgb(42 37 34 / 0.06), 0 10px 32px rgb(42 37 34 / 0.12);
+  --r-s: 14px;
+  --r-m: 20px;
+  --r-l: 32px;
+  --font: 'Geologica Variable', system-ui, sans-serif;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+/* The whole page, or the house alone while it is night there. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #1e1917;
+  --panel: #2f2926;
+  --panel-2: #403935;
+  --ink: #f7f3f0;
+  --ink-2: #bcb1aa;
+  --line: #4f4742;
+  --accent: #f7f3f0;
+  --on-accent: #2a2522;
+  --lamp: #f0834f;
+  --good: #92cf90;
+  --warn: #f2b567;
+  --danger: #ff8f7f;
+  --deep: linear-gradient(170deg, #4a433f, #332c29 75%);
+  --card: linear-gradient(170deg, #57504b, #3a3330);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 32px rgb(0 0 0 / 0.36);
+}

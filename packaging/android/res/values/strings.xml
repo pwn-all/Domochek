@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="running">The hub is on</string>
+  <string name="off">The hub is off</string>
+  <string name="no_network">The hub is on, waiting for Wi-Fi</string>
+  <string name="tap">Tap to see its address</string>
+  <string name="hint_on">Open this address on your phone or computer in the same Wi-Fi. Create your account right away: whoever opens a new hub first owns it. Keep this device on its charger.</string>
+  <string name="hint_off">This device becomes the hub of your home. It stays on in the background, also after a restart.</string>
+  <string name="start">Switch on</string>
+  <string name="stop">Switch off</string>
+  <string name="open">Open here</string>
+  <string name="battery">Allow it to work all the time</string>
+  <string name="bluetooth">Listen to Bluetooth sensors</string>
+  <string name="bluetooth_off">Switch Bluetooth on</string>
+  <string name="fingerprint">Fingerprint of the hub\'s certificate, to compare on each device before you trust it:</string>
+  <string name="nothing_opens">Nothing on this device can open that. Use the address on another one.</string>
+</resources>

@@ -1,0 +1,16 @@
+{
+  "id": "wled",
+  "name": "WLED",
+  "version": "1.0.0",
+  "api": 1,
+  "description": "Control WLED strips on your local network and follow their live state.",
+  "author": "Domochek contributors",
+  "homepage": "https://kno.wled.ge/interfaces/json-api/",
+  "license": "MIT OR Apache-2.0",
+  "command": ["python3", "-B", "main.py"],
+  "permissions": ["network"],
+  "kinds": ["light"],
+  "settings": [
+    {"id": "interval", "label": "Poll every 1–300 seconds", "default": "5", "optional": true}
+  ]
+}

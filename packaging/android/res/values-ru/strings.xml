@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="running">Хаб включён</string>
+  <string name="off">Хаб выключен</string>
+  <string name="no_network">Хаб включён, ждёт Wi-Fi</string>
+  <string name="tap">Нажмите, чтобы увидеть адрес</string>
+  <string name="hint_on">Откройте этот адрес на телефоне или компьютере в той же сети Wi-Fi. Сразу создайте учётную запись: новым хабом владеет тот, кто открыл его первым. Держите это устройство на зарядке.</string>
+  <string name="hint_off">Это устройство станет хабом вашего дома. Он работает в фоне и включается сам после перезагрузки.</string>
+  <string name="start">Включить</string>
+  <string name="stop">Выключить</string>
+  <string name="open">Открыть здесь</string>
+  <string name="battery">Разрешить работать всё время</string>
+  <string name="bluetooth">Слушать датчики Bluetooth</string>
+  <string name="bluetooth_off">Включить Bluetooth</string>
+  <string name="fingerprint">Отпечаток сертификата хаба. Сверьте его на каждом устройстве, прежде чем доверять:</string>
+  <string name="nothing_opens">На этом устройстве это нечем открыть. Откройте адрес на другом.</string>
+</resources>

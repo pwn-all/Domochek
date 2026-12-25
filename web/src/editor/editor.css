@@ -1,0 +1,185 @@
+/* The 2D plan editor. Colours come from the app tokens; the few extra ones are mixed from them so dusk follows. */
+.pe {
+  --pe-paper: color-mix(in srgb, var(--panel) 62%, var(--ground));
+  --pe-fill: color-mix(in srgb, var(--panel) 88%, transparent);
+  position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--pe-paper); color: var(--ink);
+  font: 400 14px/1.35 var(--font); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  /* No page zoom from a pinch that starts on a panel: zooming belongs to the plan. */
+  touch-action: pan-x pan-y;
+}
+:where(.pe) *, .pe *::before { box-sizing: border-box; }
+:where(.pe) :where(button) { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:where(.pe) button:disabled { opacity: 0.38; cursor: default; }
+:where(.pe) :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:where(.pe) :where(h2, h3, p) { margin: 0; }
+
+/* ── Canvas ── */
+.pe-canvas { position: absolute; inset: 0; touch-action: none; outline: none; cursor: default; }
+.pe-canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+.pe-canvas[data-cursor='draw'] { cursor: crosshair; }
+.pe-canvas[data-cursor='pan'] { cursor: grabbing; }
+.pe-canvas > svg { display: block; }
+.pe-canvas svg * { vector-effect: non-scaling-stroke; }
+.pe-canvas text { font-family: var(--font); text-anchor: middle; pointer-events: none; }
+.pe-grid-minor { fill: none; stroke: color-mix(in srgb, var(--line) 45%, transparent); stroke-width: 1; }
+.pe-grid-major { fill: none; stroke: color-mix(in srgb, var(--line) 95%, transparent); stroke-width: 1; }
+
+.pe-wall { fill: var(--ink); }
+.pe-fence { fill: color-mix(in srgb, var(--ink) 55%, var(--lamp)); }
+.pe-below { fill: none; stroke: color-mix(in srgb, var(--ink-2) 55%, transparent); stroke-width: 1; stroke-dasharray: 5 4; }
+
+.pe-room { --tint: var(--ink-2); fill: color-mix(in oklab, var(--tint) 13%, var(--panel)); stroke: none; }
+.pe-room:not([data-type]) { fill: color-mix(in srgb, var(--panel) 70%, transparent); }
+.pe-room[data-type='living'], .pe-room[data-type='dining'] { --tint: #b9853a; }
+.pe-room[data-type='kitchen'] { --tint: #c2603c; }
+.pe-room[data-type='bedroom'], .pe-room[data-type='kids'] { --tint: #6b62c4; }
+.pe-room[data-type='bathroom'], .pe-room[data-type='toilet'], .pe-room[data-type='laundry'] { --tint: #2f8fb5; }
+.pe-room[data-type='office'] { --tint: #3d8f6b; }
+.pe-room[data-type='terrace'] { --tint: #5f9a3b; }
+.pe-room[data-type='hall'], .pe-room[data-type='storage'], .pe-room[data-type='garage'], .pe-room[data-type='boiler'], .pe-room[data-type='other'] { --tint: #6f7f88; }
+
+.pe-label text { font-size: 13px; font-weight: 560; fill: var(--ink); paint-order: stroke; stroke: color-mix(in srgb, var(--panel) 80%, transparent); stroke-width: 3px; stroke-linejoin: round; }
+.pe-label .pe-area { font-size: 11px; font-weight: 400; fill: var(--ink-2); }
+.pe-label[data-unnamed] text:first-child { fill: var(--accent); font-weight: 500; text-decoration: underline; text-decoration-style: dotted; }
+
+.pe-sym { fill: var(--pe-fill); stroke: var(--ink-2); stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
+.pe-sym .pe-nofill, .pe-sym line { fill: none; }
+.pe-dash { fill: none; stroke-dasharray: 4 3; }
+[data-kind='rug'] .pe-sym, [data-kind='terrace'] .pe-sym, [data-kind='solar'] .pe-sym, [data-kind='gazebo'] .pe-sym, [data-kind='canopy'] .pe-sym { fill: color-mix(in srgb, var(--panel) 35%, transparent); }
+:is([data-kind='pool'], [data-kind='pond'], [data-kind='fountain']) .pe-sym { fill: color-mix(in srgb, #4d95a8 22%, var(--panel)); stroke: color-mix(in srgb, #4d95a8 70%, var(--ink-2)); }
+[data-kind='tree'] .pe-sym, [data-kind='bush'] .pe-sym, [data-kind='plant'] .pe-sym { fill: color-mix(in srgb, var(--good) 12%, transparent); stroke: color-mix(in srgb, var(--good) 60%, var(--ink-2)); }
+
+.pe-opening { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.pe-opening .pe-gap { fill: var(--panel); }
+.pe-opening .pe-swing { stroke: var(--ink-2); stroke-width: 1; }
+.pe-opening .pe-leaf { stroke-width: 2; }
+.pe-opening[data-state] { stroke: var(--accent); }
+.pe-opening[data-state] .pe-swing { stroke: var(--accent); }
+.pe-opening[data-state='selected'] .pe-gap { fill: color-mix(in srgb, var(--accent) 18%, var(--panel)); stroke-width: 2; }
+.pe-opening[data-state='ok'] .pe-gap { fill: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.pe-opening[data-state='bad'], .pe-opening[data-state='bad'] .pe-swing { stroke: var(--danger); opacity: 0.8; }
+.pe-opening[data-state='bad'] .pe-gap { fill: color-mix(in srgb, var(--danger) 25%, var(--panel)); }
+
+.pe-device circle { fill: var(--ink-2); stroke: var(--panel); stroke-width: 1.5; }
+.pe-device .pe-cone { fill: color-mix(in srgb, var(--ink-2) 22%, transparent); stroke: none; }
+
+.pe-dim { stroke: var(--ink-2); stroke-width: 1; fill: none; opacity: 0.85; }
+.pe-dim text { font-size: 11px; fill: var(--ink-2); stroke: var(--pe-paper); stroke-width: 3px; paint-order: stroke; font-variant-numeric: tabular-nums; }
+.pe-dim[data-strong] { stroke: var(--accent); opacity: 1; }
+.pe-dim[data-strong] text { fill: var(--accent); font-weight: 600; }
+
+.pe-sel { fill: color-mix(in srgb, var(--accent) 14%, transparent); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.pe-sel-room { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: none; }
+.pe-handle { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+.pe-guide { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.8; }
+.pe-draft { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: var(--accent); stroke-width: 2; }
+.pe-draft-wall { stroke-width: 5; stroke-linecap: round; opacity: 0.75; }
+.pe-snap { fill: var(--panel); stroke: var(--accent); stroke-width: 2; }
+.pe-snap[data-kind='grid'] { fill: var(--accent); stroke: none; }
+.pe-snap[data-kind='corner'], .pe-snap[data-kind='wall'] { fill: var(--accent); stroke: var(--panel); }
+.pe-ghost { opacity: 0.75; }
+.pe-ghost .pe-sym, .pe-ghost circle { stroke: var(--accent); }
+.pe-pill rect { fill: var(--accent); stroke: none; }
+.pe-pill text { fill: var(--on-accent); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.pe-loupe { position: absolute; display: block; border-radius: 50%; background: var(--pe-paper); box-shadow: var(--shadow), 0 0 0 2px var(--accent); pointer-events: none; overflow: hidden; }
+.pe-cross { stroke: var(--accent); stroke-width: 1; fill: none; }
+
+/* ── Chrome ── */
+.pe-top { position: absolute; top: calc(8px + var(--safe-t)); left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; pointer-events: none; }
+.pe-top > * { pointer-events: auto; }
+.pe-levels, .pe-bar, .pe-tools, .pe-panel, .pe-menu, .pe-hint, .pe-north { background: var(--panel); box-shadow: var(--shadow); }
+.pe-levels, .pe-bar { display: flex; gap: 2px; padding: 2px; border-radius: 24px; }
+.pe-levels { min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-padding-right: 56px; }
+.pe-levels > .pe-round { position: sticky; right: 0; flex: none; background: var(--panel); box-shadow: -10px 0 10px var(--panel); }
+.pe-levels [role='tab'] { flex: none; }
+.pe-levels [role='tab'] { display: flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 14px; border-radius: 22px; white-space: nowrap; color: var(--ink-2); }
+.pe-levels [role='tab'][aria-selected='true'] { background: var(--accent); color: var(--on-accent); font-weight: 560; }
+.pe-levels [role='tab'] .pe-icon { width: 18px; height: 18px; opacity: 0.85; }
+.pe-round { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; }
+.pe-round:hover:not(:disabled), .pe-levels [role='tab']:not([aria-selected='true']):hover { background: var(--panel-2); }
+.pe-icon { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.pe-menu { position: absolute; top: 52px; left: 0; display: grid; min-width: 232px; padding: 6px; border-radius: var(--r-m); z-index: 3; }
+.pe-menu button { min-height: 44px; padding: 0 12px; text-align: left; border-radius: var(--r-s); }
+.pe-menu button:hover:not(:disabled) { background: var(--panel-2); }
+.pe-menu label { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-top: 1px solid var(--line); color: var(--ink-2); }
+.pe-menu input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+.pe-hint { position: absolute; left: 8px; right: 8px; margin-inline: auto; width: fit-content; border-radius: var(--r-m); pointer-events: none; }
+.pe-tip { top: calc(64px + var(--safe-t)); display: flex; align-items: center; gap: 4px; max-width: calc(100% - 16px); padding: 6px 6px 6px 14px; min-height: 36px; font-size: 13px; color: var(--ink-2); }
+.pe-tip span { padding-right: 8px; }
+.pe-tip button { pointer-events: auto; min-height: 36px; padding: 0 12px; border-radius: var(--r-s); color: var(--accent); font-weight: 600; white-space: nowrap; }
+.pe-first { top: 42%; translate: 0 -50%; display: grid; gap: 6px; width: min(340px, calc(100% - 32px)); padding: 18px 20px; text-align: center; }
+.pe-first strong { font-size: 17px; font-weight: 600; }
+.pe-first span { color: var(--ink-2); }
+.pe-first button { pointer-events: auto; justify-self: center; }
+
+.pe-north { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(84px + var(--safe-b)); width: 48px; height: 48px; border-radius: 50%; touch-action: none; cursor: grab; }
+.pe-north svg { display: block; }
+.pe-north circle { fill: none; stroke: none; }
+.pe-north path { fill: var(--ink); }
+.pe-north text { font: 600 11px var(--font); fill: var(--ink-2); text-anchor: middle; }
+
+.pe-tools { position: absolute; left: calc(8px + var(--safe-l)); right: calc(8px + var(--safe-r)); bottom: calc(8px + var(--safe-b)); display: flex; padding: 4px; border-radius: var(--r-l); z-index: 2; }
+.pe-tools button { position: relative; flex: 1 1 0; min-width: 0; min-height: 52px; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: var(--r-m); color: var(--ink-2); }
+.pe-tools button > * { position: relative; }
+.pe-tools button span:last-child { font-size: 10.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pe-tools button[aria-pressed='true'] { color: var(--on-accent); }
+.pe-tools .pe-tool-on { position: absolute; inset: 0; border-radius: var(--r-m); background: var(--accent); }
+.pe-tools button:hover:not([aria-pressed='true']) { background: var(--panel-2); }
+
+.pe-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; display: flex; flex-direction: column; max-height: min(64%, 440px); padding-bottom: calc(72px + var(--safe-b)); border-radius: var(--r-l) var(--r-l) 0 0; transition: opacity 0.15s; }
+.pe-panel[data-carrying] { opacity: 0.12; }
+.pe-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 4px 6px 0 16px; }
+.pe-panel h2 { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pe-panel h3 { font-size: 12px; font-weight: 600; color: var(--ink-2); text-transform: none; padding-top: 10px; border-top: 1px solid var(--line); }
+.pe-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; padding: 4px 16px 14px; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.pe-field { display: grid; gap: 5px; min-width: 0; }
+.pe-field > span:first-child { font-size: 12px; color: var(--ink-2); }
+.pe-num { display: flex; align-items: center; height: 44px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--pe-fill); }
+.pe-num:focus-within, .pe-text:focus, .pe-search:focus-within { border-color: var(--accent); outline: 1px solid var(--accent); }
+.pe-num button { display: grid; place-items: center; width: 44px; height: 100%; color: var(--ink-2); flex: none; }
+.pe-num input { flex: 1; width: 0; min-width: 0; height: 100%; border: 0; background: none; color: inherit; font: 500 15px var(--font); text-align: right; font-variant-numeric: tabular-nums; outline: none; user-select: text; -webkit-user-select: text; }
+.pe-num i { font-style: normal; color: var(--ink-2); padding: 0 4px 0 5px; min-width: 22px; }
+.pe-text { height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--pe-fill); color: inherit; font: 500 15px var(--font); user-select: text; -webkit-user-select: text; min-width: 0; }
+.pe-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.pe-chips button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 18px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pe-chips button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 560; }
+.pe-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.pe-action { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px; border-radius: var(--r-s); background: var(--panel-2); font-weight: 500; }
+.pe-action[data-danger] { color: var(--danger); }
+.pe-note { font-size: 12.5px; color: var(--ink-2); }
+.pe-confirm { display: grid; gap: 8px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-m); }
+
+.pe-search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 22px; background: var(--pe-fill); color: var(--ink-2); }
+.pe-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; color: var(--ink); font: 400 15px var(--font); user-select: text; -webkit-user-select: text; }
+.pe-groups { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; }
+/* Phone: tiles scroll sideways, so dragging one up and out of the sheet is never mistaken for scrolling. */
+.pe-tiles { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 84px; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; touch-action: pan-x; scrollbar-width: none; }
+.pe-tile { display: grid; justify-items: center; align-content: start; gap: 2px; padding: 6px 2px 4px; border-radius: var(--r-s); border: 1px solid transparent; touch-action: pan-x; }
+.pe-tile span { font-size: 11px; line-height: 1.2; text-align: center; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.4em; }
+.pe-tile:hover { background: var(--panel-2); }
+.pe-tile[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pe-tile > .pe-icon { width: 44px; height: 44px; stroke-width: 1; }
+.pe-thumb { width: 44px; height: 44px; overflow: visible; }
+.pe-thumb * { vector-effect: non-scaling-stroke; }
+.pe-thumb .pe-sym { stroke: var(--ink); }
+.pe-thumb-wall { fill: none; stroke: var(--ink) !important; stroke-width: 3.5 !important; }
+.pe-thumb-gap { stroke: var(--panel) !important; stroke-width: 4 !important; stroke-dasharray: none; }
+.pe-thumb .pe-device circle { stroke-width: 1.5; }
+
+/* ── Tablet, desktop, unfolded phone: tools on the left, panel on the right ── */
+.pe[data-wide] .pe-top { left: calc(84px + var(--safe-l)); right: calc(312px + var(--safe-r)); }
+.pe[data-wide] .pe-tools { right: auto; top: calc(8px + var(--safe-t)); bottom: auto; flex-direction: column; width: 68px; gap: 2px; }
+.pe[data-wide] .pe-tools button { flex: none; min-height: 56px; }
+.pe[data-wide] .pe-north { left: calc(94px + var(--safe-l)); bottom: calc(12px + var(--safe-b)); }
+.pe[data-wide] .pe-panel { left: auto; top: calc(8px + var(--safe-t)); right: calc(8px + var(--safe-r)); bottom: calc(8px + var(--safe-b)); width: 296px; max-height: none; padding-bottom: 0; border-radius: var(--r-l); }
+.pe[data-wide] .pe-tiles { grid-auto-flow: row; grid-template-rows: none; grid-template-columns: repeat(3, 1fr); overflow: visible; touch-action: pan-y; margin: 0; padding: 0; }
+.pe[data-wide] .pe-tile { touch-action: pan-y; }
+.pe[data-wide] .pe-groups { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+.pe[data-wide] .pe-hint { left: 84px; right: 312px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pe-panel { transition: none; }
+}
