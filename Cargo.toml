@@ -11,7 +11,7 @@ default = ["bluetooth"]
 bluetooth = ["dep:bluer", "dep:ccm", "dep:dbus"]
 
 [dependencies]
-aes = "0.8"
+aes = "0.9"
 anyhow = "1"
 argon2 = "0.6"
 async-trait = "0.1"
