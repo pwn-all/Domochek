@@ -1,0 +1,4 @@
+# rumqttc 0.25.1, the newest there is, brings rustls-webpki 0.102 along, but takes nothing from it except the type of an
+# error: certificates are checked by rustls with 0.103. Look again at every new rumqttc.
+[advisories]
+ignore = ["RUSTSEC-2026-0049", "RUSTSEC-2026-0098", "RUSTSEC-2026-0099", "RUSTSEC-2026-0104", "RUSTSEC-2026-0382"]

@@ -1,0 +1,8 @@
+[Unit]
+Description=Waits for the hub to ask for the latest version of Domochek
+
+[Path]
+PathExists=/run/domochek/update
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+{
+  "id": "/", "name": "Domochek", "short_name": "Domochek", "start_url": "/", "scope": "/", "display": "standalone",
+  "background_color": "#e9e5e1", "theme_color": "#e9e5e1", "categories": ["utilities", "lifestyle"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Devices", "url": "/devices" }, { "name": "Energy", "url": "/energy" }, { "name": "Security", "url": "/security" }]
+}

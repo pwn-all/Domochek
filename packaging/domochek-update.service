@@ -1,0 +1,13 @@
+# The hub may only ask. What is installed is always the latest release of the project, taken like the first one, see get.sh.
+[Unit]
+Description=Update of Domochek
+
+[Service]
+Type=oneshot
+TimeoutStartSec=30min
+Environment=DEBIAN_FRONTEND=noninteractive
+RuntimeDirectory=domochek-update
+RuntimeDirectoryPreserve=yes
+ExecStartPre=/bin/sh -c 'echo running > /run/domochek-update/result; rm -f /run/domochek/update'
+ExecStart=/bin/bash -o pipefail -c 'curl -fsSL --proto =https --retry 3 https://github.com/pwn-all/Domochek/releases/latest/download/get.sh | bash'
+ExecStopPost=/bin/sh -c 'echo "$SERVICE_RESULT" > /run/domochek-update/result'
