@@ -1,0 +1,1 @@
+import{Pr as e}from"./index-dJGNkfUl.js";var t=e(),n=()=>t.jsx(`a`,{className:`credit`,href:`https://open-meteo.com/`,target:`_blank`,rel:`noreferrer`,children:`Open-Meteo.com`});export{n as t};
