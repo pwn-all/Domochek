@@ -22,7 +22,7 @@ ccm = { version = "0.6", optional = true }
 chrono = { version = "0.4", features = ["serde"] }
 futures-util = "0.3"
 hex = "0.4"
-if-addrs = "0.15"
+if-addrs = "0.16"
 # Face recognition: decoding pictures and running the models, both in plain Rust, so no AVX and no C++ libraries.
 image = { version = "0.25", default-features = false, features = ["jpeg"] }
 instant-acme = { version = "0.8.6", default-features = false, features = ["ring", "rcgen"] }
